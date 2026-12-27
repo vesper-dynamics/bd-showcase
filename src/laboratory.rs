@@ -1,45 +1,37 @@
 //! Typed commands shared by keyboard activation and a filtered menu.
 use bd_terminal::Key;
 use bd_ui::{
+    command::{Availability, Chord, Command, Modifiers, Registry},
     prelude::*,
-    toolkit::{Command, Palette},
+    toolkit::RegistryMenu,
 };
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Action {
     Increase,
     Decrease,
     Toggle,
     Reset,
 }
-const COMMANDS: [Command<'static, Action>; 4] = [
-    Command {
-        action: Action::Increase,
-        name: "Increase",
-        shortcut: "+",
-        enabled: true,
-    },
-    Command {
-        action: Action::Decrease,
-        name: "Decrease",
-        shortcut: "-",
-        enabled: true,
-    },
-    Command {
-        action: Action::Toggle,
-        name: "Toggle detail",
-        shortcut: "Space",
-        enabled: true,
-    },
-    Command {
-        action: Action::Reset,
-        name: "Reset",
-        shortcut: "0",
-        enabled: true,
-    },
-];
+fn commands() -> Registry<Action> {
+    let entry = |action, label, key: &str| Command {
+        action,
+        label,
+        description: "Synthetic local intent",
+        availability: Availability::Ready,
+        shortcut: Chord::new(key, Modifiers::default()),
+    };
+    Registry::new(vec![
+        entry(Action::Increase, "Increase", "+"),
+        entry(Action::Decrease, "Decrease", "-"),
+        entry(Action::Toggle, "Toggle detail", "space"),
+        entry(Action::Reset, "Reset", "0"),
+    ])
+    .unwrap_or_default()
+}
 pub struct Lab {
     amount: u64,
+    registry: Registry<Action>,
     clock: crate::spinners::Clock,
     detail: bool,
     find: Field,
@@ -51,6 +43,7 @@ impl Default for Lab {
     fn default() -> Self {
         Self {
             amount: 60,
+            registry: commands(),
             clock: Default::default(),
             detail: true,
             find: Field::new(Kind::Text, 64),
@@ -61,17 +54,20 @@ impl Default for Lab {
     }
 }
 impl Lab {
-    fn palette(&self) -> Option<Palette<'static, Action>> {
+    fn palette(&self) -> Option<RegistryMenu<'_, Action>> {
         if self.rejected {
             return None;
         }
-        let mut menu = Palette::new(&COMMANDS, self.find.value()).ok()?;
+        let mut menu = RegistryMenu::new(&self.registry, self.find.value()).ok()?;
         for _ in 0..self.index {
             menu.cycle(false);
         }
         Some(menu)
     }
     fn apply(&mut self, action: Action) {
+        if self.registry.activate(action).is_none() {
+            return;
+        }
         match action {
             Action::Increase => self.amount = (self.amount + 5).min(100),
             Action::Decrease => self.amount = self.amount.saturating_sub(5),
@@ -84,7 +80,7 @@ impl Lab {
             match key {
                 Key::Esc => self.open = false,
                 Key::Enter => {
-                    if let Some(a) = self.palette().and_then(|p| p.selected().copied()) {
+                    if let Some(a) = self.palette().and_then(|p| p.selected()) {
                         self.apply(a);
                         self.open = false
                     }
@@ -104,11 +100,13 @@ impl Lab {
                     self.index = 0;
                 }
                 Key::Down | Key::Tab | Key::Up => {
-                    let n = COMMANDS
+                    let n = self
+                        .registry
+                        .entries()
                         .iter()
                         .filter(|c| {
                             bd_ui::Query::parse(self.find.value())
-                                .is_ok_and(|q| q.find(c.name).is_some())
+                                .is_ok_and(|q| q.find(c.label).is_some())
                         })
                         .count()
                         .max(1);
@@ -122,13 +120,20 @@ impl Lab {
             self.open = true;
             return true;
         }
-        if let Key::Char(ch) = key {
-            let s = ch.to_string();
-            let name = if *ch == ' ' { "Space" } else { &s };
-            if let Some(c) = COMMANDS.iter().find(|c| c.enabled && c.shortcut == name) {
-                self.apply(c.action);
-                return true;
-            }
+        if let Some((name, mods)) = key.shortcut_parts()
+            && let Some(action) = Chord::new(
+                &name,
+                Modifiers {
+                    ctrl: mods.ctrl,
+                    alt: mods.alt,
+                    shift: mods.shift,
+                    super_key: false,
+                },
+            )
+            .and_then(|k| self.registry.shortcut(&k))
+        {
+            self.apply(action);
+            return true;
         }
         false
     }

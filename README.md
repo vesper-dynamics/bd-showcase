@@ -63,3 +63,10 @@ Read [application architecture](docs/architecture.md) for workload and measureme
 On **Monitor**, press `p` to filter commands while synthetic data continues to update. Use arrows and Enter to choose or Esc to return. The Editor page uses shared views. Run `cargo test --locked independent_million_line_peers` for disconnected editing and selective undo.
 
 The built-in theme choices follow `bd_theme::Theme::NAMES` plus the original paper design. Use `--theme ocean` (or `--theme arctic` for a light palette) to preview.
+
+## Native GUI reference
+
+Run `./scripts/gui` to launch the sibling bd-gui native reference gallery.
+The terminal Controls menu and native Interaction page use the same
+renderer-neutral typed action registry. Both examples operate on synthetic
+data; the million-row virtual table does not read local files.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Open the native synthetic component reference on explicit invocation only.
+set -eu
+cd "$(dirname "$0")/../../bd-gui"
+exec cargo run --locked --features document --example gallery "$@"
