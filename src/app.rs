@@ -8,7 +8,15 @@ pub(super) const PAGES: &[&str] = &[
     "Overview", "Layout", "Forms", "Table", "Themes", "Events", "Monitor", "Editor", "Controls",
     "Spinners",
 ];
-pub(super) const THEMES: &[&str] = &["vesper", "aurora", "ember", "matrix", "mono", "paper"];
+pub(super) const THEMES: &[&str] = &{
+    let mut names = ["paper"; Theme::ALL.len() + 1];
+    let mut i = 0;
+    while i < Theme::ALL.len() {
+        names[i] = Theme::NAMES[i];
+        i += 1;
+    }
+    names
+};
 const BORDERS: [Border; 6] = [
     Border::Rounded,
     Border::Square,

@@ -61,3 +61,5 @@ Try `NO_COLOR=1` for monochrome. A failed custom reload leaves the previous snap
 Read [application architecture](docs/architecture.md) for workload and measurement boundaries. Run `./scripts/check` for Rust, headless and PTY checks.
 
 On **Monitor**, press `p` to filter commands while synthetic data continues to update. Use arrows and Enter to choose or Esc to return. The Editor page uses shared views. Run `cargo test --locked independent_million_line_peers` for disconnected editing and selective undo.
+
+The built-in theme choices follow `bd_theme::Theme::NAMES` plus the original paper design. Use `--theme ocean` (or `--theme arctic` for a light palette) to preview.
