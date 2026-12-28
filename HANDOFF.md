@@ -27,4 +27,4 @@ Add the shared million-line editor, multi-rate monitor and command palette. Exer
 
 The executable is `bdshowcase`. Run `./scripts/check`, then `cargo run --release --locked -- preview --page Layout`. See [architecture](docs/architecture.md) for page ownership. Use `--design ../bd-theme/examples/dusk.toml` with `run` to check reload.
 
-The development build passed virtual resize, field routing, modal navigation and Linux PTY checks. Physical terminals, multiplexers and screen reader behavior need independent review. Keep examples and fixtures synthetic.
+The development build passed virtual resize, field routing, modal navigation and Linux PTY checks. The PTY driver also verifies that split OSC and complete DCS payloads never invoke gallery shortcuts. Physical terminals, multiplexers and screen reader behavior need independent review. Keep examples and fixtures synthetic.

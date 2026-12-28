@@ -36,6 +36,12 @@ def exercise(binary, design):
     try:
         resize(100, 30)
         expect(b"Render queue")
+        # Unsolicited terminal strings do not own navigation or quit. Split a
+        # response across polls to exercise the live decoder's retained state.
+        os.write(fd, b"\x1b]52;c;q\r")
+        time.sleep(0.15)
+        expect(b"Library", b"\x072")
+        expect(b"Render queue", b"\x1bPq3\r\x1b\\1")
         expect(b"Library", b"2")
         expect(b"Project name", b"3")
         expect(b"Editing", b"\r")
@@ -96,4 +102,4 @@ with tempfile.TemporaryDirectory() as folder:
     path = Path(folder) / "gallery.toml"
     path.write_text("extends = 'vesper'\n")
     exercise(str(Path(sys.argv[1]).resolve()), path)
-    print("PASS   gallery PTY, paste, modal focus, virtual table, reload, resize, animation and cleanup")
+    print("PASS   gallery PTY, control-string rejection, paste, modal focus, virtual table, reload, resize, animation and cleanup")
