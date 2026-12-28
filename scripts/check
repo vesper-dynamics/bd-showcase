@@ -17,6 +17,8 @@ trap 'rm -rf "$package"' EXIT
 ./scripts/install-desktop "$package" debug tui
 test -x "$package/bin/bdshowcase"
 entry="$package/share/applications/org.babydragon.showcase.desktop"
+cmp assets/icons/hicolor/scalable/apps/org.babydragon.showcase.svg "$package/share/icons/hicolor/scalable/apps/org.babydragon.showcase.svg"
+grep -Fx 'Icon=org.babydragon.showcase' "$entry" >/dev/null
 cmp assets/org.babydragon.showcase.desktop "$entry"
 grep -Fx 'Exec=bdshowcase run' "$entry" >/dev/null
 grep -Fx 'Terminal=true' "$entry" >/dev/null

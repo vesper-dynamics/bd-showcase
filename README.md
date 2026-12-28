@@ -1,6 +1,10 @@
 # bd-showcase
 
+<img align="right" src="assets/repo-mark.svg" alt="Baby Dragon Showcase repository mark: component gallery with a highlighted sample" width="96" height="96">
+
 Explore ten pages built from public Rust APIs. All samples are synthetic. The editor and monitor run without Weft, process access, a model or a daemon. Changes live only in memory.
+
+[Build & run](#run-the-gallery) · [Checks](scripts/check) · [Development checkpoint](HANDOFF.md) · [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon)
 
 ## Run the gallery
 
@@ -22,7 +26,7 @@ Interactive mode takes stdin and stderr. Preview and bench write to stdout. Pres
 
 Compare Dots, Dots9, Dots10, Arc, CircleQuarters, GrowVertical, GrowHorizontal and ASCII. The scanner sweeps a red light across the bottom track in the default theme. Space pauses or resumes the page. Use `preview --page Spinners` for a single frame.
 
-A design file with `reduced_motion = true` keeps the markers and light still. With `ascii = true`, each loop uses the same four strokes and the scanner uses a text trail. The [widget guide](../bd-ui/docs/framework.md#activity-and-progress) explains how to use these indicators in an application.
+A design file with `reduced_motion = true` keeps the markers and light still. With `ascii = true`, each loop uses the same four strokes and the scanner uses a text trail. The [widget guide](https://github.com/vesper-dynamics/bd-ui/blob/main/docs/framework.md#activity-and-progress) explains how to use these indicators in an application.
 
 ## 8 · Editor
 
@@ -93,9 +97,9 @@ a different custom Cargo target directory, specify `BD_GUI_TARGET_DIR`.
 Both entries require their corresponding executable on PATH, and the
 prefix's share directory in the desktop's XDG data roots.
 
-The entries use the standard theme's `applications-development` icon
-until the approved matching artwork is supplied. Add its PNG sizes in
-`assets/icons/hicolor/<size>/apps/<desktop-id>.png` using
-`org.babydragon.showcase` or `org.babydragon.gallery` as the desktop ID,
-then set the corresponding entry's Icon to that ID. The packaging helper
-stages those files when present.
+Both entries use the same interim original repository mark as a scalable
+XDG icon, with separate desktop IDs. This is not Concept B artwork.
+When approved artwork is supplied, replace each scalable mark or remove
+it and supply PNG sizes in `assets/icons/hicolor/<size>/apps/<desktop-id>.png`
+using `org.babydragon.showcase` or `org.babydragon.gallery`. The desktop IDs
+and Icon names stay unchanged.
