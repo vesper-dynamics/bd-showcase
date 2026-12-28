@@ -70,3 +70,32 @@ Run `./scripts/gui` to launch the sibling bd-gui native reference gallery.
 The terminal Controls menu and native Interaction page use the same
 renderer-neutral typed action registry. Both examples operate on synthetic
 data; the million-row virtual table does not read local files.
+
+## Desktop entries and packaging
+
+Both reference galleries can have real application-menu entries. The
+terminal entry launches `bdshowcase run` through the configured terminal;
+the separate native entry matches the GUI example's
+`org.babydragon.gallery` app ID and launches that binary directly.
+
+```sh
+cargo build --release --locked
+(cd ../bd-gui && cargo build --release --locked --features document --example gallery)
+./scripts/install-desktop /tmp/bd-showcase-package release both
+# Optional, only when desired:
+# ./scripts/install-desktop "$HOME/.local" release both
+```
+
+Use the final argument `tui`, `gui` or `both` to stage only the matching
+prebuilt binaries and entries. The native executable is copied from the
+sibling example as `bin/bdshowcase-gui`. If that example was built with
+a different custom Cargo target directory, specify `BD_GUI_TARGET_DIR`.
+Both entries require their corresponding executable on PATH, and the
+prefix's share directory in the desktop's XDG data roots.
+
+The entries use the standard theme's `applications-development` icon
+until the approved matching artwork is supplied. Add its PNG sizes in
+`assets/icons/hicolor/<size>/apps/<desktop-id>.png` using
+`org.babydragon.showcase` or `org.babydragon.gallery` as the desktop ID,
+then set the corresponding entry's Icon to that ID. The packaging helper
+stages those files when present.

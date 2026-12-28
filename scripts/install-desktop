@@ -1,0 +1,46 @@
+#!/bin/sh
+# Stage one or both real gallery executables and their XDG desktop entries.
+# Never launches a gallery, builds implicitly or changes desktop settings.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [ "$#" -lt 1 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: $0 ABSOLUTE_PREFIX [debug|release] [tui|gui|both]" >&2
+    exit 2
+fi
+prefix=$1
+profile=${2:-release}
+mode=${3:-tui}
+case "$prefix" in /*) ;; *) echo "An absolute prefix is required." >&2; exit 2;; esac
+case "$profile" in debug|release) ;; *) echo "Choose debug or release." >&2; exit 2;; esac
+case "$mode" in tui|gui|both) ;; *) echo "Choose tui, gui or both." >&2; exit 2;; esac
+target=${CARGO_TARGET_DIR:-"$root/target"}
+case "$target" in /*) ;; *) target="$root/$target";; esac
+gui_root="$root/../bd-gui"
+gui_target=${BD_GUI_TARGET_DIR:-${CARGO_TARGET_DIR:-"$gui_root/target"}}
+case "$gui_target" in /*) ;; *) gui_target="$gui_root/$gui_target";; esac
+tui_binary="$target/$profile/bdshowcase"
+gui_binary="$gui_target/$profile/examples/gallery"
+# Preflight all selected executables before writing any package file.
+require_binary() {
+    [ -x "$1" ] && [ -f "$1" ] || {
+        echo "Build $1 first." >&2
+        exit 1
+    }
+}
+if [ "$mode" != gui ]; then require_binary "$tui_binary"; fi
+if [ "$mode" != tui ]; then require_binary "$gui_binary"; fi
+stage() {
+    binary=$1
+    command_name=$2
+    id=$3
+    install -D -m 755 "$binary" "$prefix/bin/$command_name"
+    install -D -m 644 "$root/assets/$id.desktop" "$prefix/share/applications/$id.desktop"
+    for icon in "$root"/assets/icons/hicolor/*/apps/"$id.png"; do
+        [ -f "$icon" ] || continue
+        size=$(basename "$(dirname "$(dirname "$icon")")")
+        install -D -m 644 "$icon" "$prefix/share/icons/hicolor/$size/apps/$id.png"
+    done
+    echo "Staged $id in $prefix"
+}
+if [ "$mode" != gui ]; then stage "$tui_binary" bdshowcase org.babydragon.showcase; fi
+if [ "$mode" != tui ]; then stage "$gui_binary" bdshowcase-gui org.babydragon.gallery; fi

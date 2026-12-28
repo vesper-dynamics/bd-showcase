@@ -10,3 +10,17 @@ cargo build --locked
 bin="${CARGO_TARGET_DIR:-target}/debug/bdshowcase"
 "$bin" preview --page Layout --format json | python3 -c 'import json, sys; d=json.load(sys.stdin); assert len(d["rows"])==26 and d["page"]=="Layout"'
 python3 scripts/tui-test.py "$bin"
+
+# Verify the build's terminal showcase desktop package in a private directory.
+package=$(mktemp -d /tmp/bd-showcase-package.XXXXXX)
+trap 'rm -rf "$package"' EXIT
+./scripts/install-desktop "$package" debug tui
+test -x "$package/bin/bdshowcase"
+entry="$package/share/applications/org.babydragon.showcase.desktop"
+cmp assets/org.babydragon.showcase.desktop "$entry"
+grep -Fx 'Exec=bdshowcase run' "$entry" >/dev/null
+grep -Fx 'Terminal=true' "$entry" >/dev/null
+if command -v desktop-file-validate >/dev/null 2>&1; then
+    desktop-file-validate assets/org.babydragon.showcase.desktop
+    desktop-file-validate assets/org.babydragon.gallery.desktop
+fi

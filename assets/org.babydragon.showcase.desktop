@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Baby Dragon Terminal Showcase
+GenericName=Terminal Component Gallery
+Comment=Explore synthetic terminal widgets and application layouts
+Exec=bdshowcase run
+TryExec=bdshowcase
+Icon=applications-development
+Terminal=true
+Categories=Development;
+Keywords=terminal;widgets;gallery;showcase;demo;
