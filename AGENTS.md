@@ -1,3 +1,14 @@
 # Working on bd-showcase
 
-Check the branch, working state and HANDOFF.md first. Keep this application a consumer of published surfaces. UI primitives belong in bd-ui. Use only synthetic samples, redact keystrokes and paste, never sample the host or call models. Keep presentation independent of event handling. Format with Rustfmt, document public APIs and begin modules with an ownership comment. Run `./scripts/check` and inspect at least one preview. Review staged changes before local commits and include `Agent:` and `Requested-by:` trailers.
+Demonstrate the shared terminal surfaces as an ordinary consumer.
+
+Follow the [shared rules](../baby-dragon/AGENTS.md). [HANDOFF.md](HANDOFF.md) says what is true now.
+
+**Start in** [docs/architecture.md](docs/architecture.md).
+
+**Rules here**
+
+- Consume published surfaces only. UI primitives belong in bd-ui.
+- Use synthetic samples, redact keystrokes and paste, and never sample the host or call models.
+- Keep presentation independent of event handling.
+- Inspect at least one preview after a change.
