@@ -65,9 +65,14 @@ pub(super) struct App {
 
 impl App {
     pub fn new() -> Self {
+        let initial = bd_ui::resolve_user_theme(None, bd_ui::no_color());
+        let theme = Theme::ALL
+            .iter()
+            .position(|&candidate| candidate == initial)
+            .unwrap_or(0);
         Self {
             page: 0,
-            theme: 0,
+            theme,
             custom: None,
             border: None,
             depth: Depth::TrueColor,
