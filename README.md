@@ -78,7 +78,7 @@ The built-in theme choices follow `bd_theme::Theme::NAMES` plus the original pap
 
 ## Native GUI reference
 
-Run `./scripts/gui` to launch the sibling bd-gui native reference gallery, or `./scripts/gui --surface` to try the continuous animated work surface. [See the actual native gallery screenshot](https://github.com/vesper-dynamics/bd-gui/blob/main/assets/screenshots/main.png).
+Run `./scripts/gui` to launch the sibling bd-gui native reference gallery, `./scripts/gui --surface` to try the continuous animated work surface, or `./scripts/gui --island` to try the expandable activity island. [See the actual native gallery screenshot](https://github.com/vesper-dynamics/bd-gui/blob/main/assets/screenshots/main.png).
 The terminal Controls menu and native Interaction page use the same
 renderer-neutral typed action registry. Both examples operate on synthetic
 data; the million-row virtual table does not read local files.

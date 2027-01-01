@@ -5,5 +5,8 @@ cd "$(dirname "$0")/../../bd-gui"
 if [ "${1:-}" = "--surface" ]; then
     shift
     exec cargo run --release --locked --example surface_gallery "$@"
+elif [ "${1:-}" = "--island" ]; then
+    shift
+    exec cargo run --release --locked --example island_gallery "$@"
 fi
 exec cargo run --locked --features document --example gallery "$@"
