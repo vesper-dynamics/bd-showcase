@@ -19,18 +19,17 @@ const CODE: [&str; 10] = [
     "let [a, handle, b] = split.areas(area);\nlet inner = canvas.frame(a, Frame::new(\"Library\"));",
     "let mut name = Field::new(Kind::Text, 128);\nname.insert(\"Example\");\nlet label = name.display(true);",
     "canvas.rows(area, view, 1_000_000, |c, i, rect| {\n    c.label(rect, &i.to_string(), Role::Body);\n});",
-    "let design = Design::paper().resolve(depth);\nlet canvas = Canvas::styled(w, h, design);",
-    "let mut term = Virtual::new(80, 24);\nterm.push(Event::Input(Key::Tab));\nlet event = term.next(80)?;",
+    "let design = Design::paper().resolve(depth);\nlet canvas = Canvas::new(w, h, design);",
+    "let mut term = Virtual::new(80, 24);\nterm.push(Event::Input(Key::Tab));\nlet event = term.read(timeout)?;",
     "history.push(Some(sample));\ncanvas.plot(area, &series, Some(100));",
     "let base = doc.snapshot();\nlet offer = base.propose(actor, edits)?;\ndoc.apply(offer)?;",
-    "let menu = Palette::new(&commands, query)?;\nmenu.paint(canvas, area);",
+    "let menu = CommandMenu::new(&registry, query)?;\nmenu.paint(canvas, area);",
     "use bd_ui::toolkit::Spinner;\ncanvas.spinner_with(row, Spinner::Arc, tick, \"Loading\");\ncanvas.scanner(track, tick, Role::Error);",
 ];
 
 impl App {
     pub fn view(&mut self, size: (usize, usize)) -> Panel {
-        let mut c = Canvas::try_sized(size.0, size.1, self.design(), bd_ui::surface::CELLS)
-            .unwrap_or_else(|_| Canvas::styled(size.0, size.1, self.design()));
+        let mut c = Canvas::new(size.0, size.1, self.design());
         self.paint(&mut c);
         c.finish()
     }
@@ -125,7 +124,7 @@ impl App {
         if self.page == 6
             && let Err(message) = self.monitor.compose(c, self.design())
         {
-            c.text(0, 0, w, message, Muted);
+            c.text(0, 0, w, &message.to_string(), Muted);
         }
         if let Some(code) = self.modal {
             let (title, body) = if code {

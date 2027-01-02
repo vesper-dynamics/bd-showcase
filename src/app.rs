@@ -166,6 +166,10 @@ impl App {
         use Effect::*;
         let key = match event {
             Event::Tick => return Idle,
+            Event::Resume => {
+                self.cancel_drag();
+                return Draw;
+            }
             Event::Resize(..) => {
                 self.event = "Resize";
                 self.cancel_drag();
@@ -307,28 +311,5 @@ impl App {
             self.dragging = false;
         }
         Draw
-    }
-}
-
-/// Combine input and sampled time in one application turn. Effects stay with the host.
-impl bd_ui::application::Application for App {
-    type Message = (Event, (usize, usize), u64, bool);
-    type Effect = Effect;
-    fn design(&self) -> Design {
-        self.design()
-    }
-    fn paint(&mut self, c: &mut bd_ui::Canvas) {
-        self.paint(c)
-    }
-    fn update(&mut self, (event, size, now, animate): Self::Message) -> (bool, Option<Effect>) {
-        let mut dirty = self.timed(now);
-        if animate {
-            dirty |= self.advance();
-        }
-        match self.handle(event, size) {
-            Effect::Draw => (true, None),
-            Effect::Idle => (dirty, None),
-            other => (dirty, Some(other)),
-        }
     }
 }

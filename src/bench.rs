@@ -1,5 +1,6 @@
 //! Reproducible headless workloads. No real input, sampling, lease or device output.
-use super::{App, Event, Instant, Key, io};
+use super::{App, Event, Instant, io};
+use bd_terminal::Key;
 use bd_ui::surface::Surface;
 use serde_json::json;
 

@@ -2,8 +2,8 @@
 use super::Monitor;
 use bd_terminal::Key;
 use bd_ui::{
-    Canvas, Design, Item, List, Position, Theme, render_named,
-    scene::{Layer, Scene},
+    Canvas, Design, Item, List, ListOptions, Position, Theme, render,
+    scene::{Layer, Scene, SceneError},
 };
 
 pub(super) struct Commands {
@@ -38,8 +38,8 @@ impl Monitor {
             Key::Esc => self.palette = None,
             Key::Up => menu.choices.move_by(-1),
             Key::Down => menu.choices.move_by(1),
-            Key::Char(c) => menu.choices.type_text(&c.to_string()),
-            Key::Paste(s) => menu.choices.type_text(s),
+            Key::Char(c) => menu.choices.insert(&c.to_string()),
+            Key::Paste(s) => menu.choices.insert(s),
             Key::Rejected => menu.choices.reject_filter(),
             Key::Backspace => menu.choices.backspace(),
             Key::Enter => {
@@ -52,22 +52,23 @@ impl Monitor {
         }
         true
     }
-    pub(crate) fn compose(&mut self, c: &mut Canvas, design: Design) -> Result<(), &'static str> {
+    pub(crate) fn compose(&mut self, c: &mut Canvas, design: Design) -> Result<(), SceneError> {
         let Some(menu) = &mut self.palette else {
             return Ok(());
         };
         let (w, h) = c.size();
-        let panel = render_named(
-            "Monitor",
+        let panel = render(
             &menu.choices,
             (w as u16, h as u16),
             Theme::Mono,
-            None,
-            "",
+            ListOptions {
+                application: "Monitor",
+                ..Default::default()
+            },
         );
         let at = Position::new(panel.left, panel.top);
         let layer = Layer::new((), panel, at);
-        let grid = std::mem::replace(c, Canvas::styled(w, h, design));
+        let grid = std::mem::replace(c, Canvas::new(w, h, design));
         let base = Layer::new((), grid.finish(), Position::new(0, 0));
         // Both images fit the already validated surface budget.
         if let Some(scene) = &mut menu.scene {
@@ -86,7 +87,7 @@ impl Monitor {
 }
 #[test]
 fn ticking_behind_commands() {
-    use crate::{App, Effect, Event};
+    use crate::{App, Event, app::Effect};
     let mut app = App::new();
     app.page = 6;
     let size = (100, 28);

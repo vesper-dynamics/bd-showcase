@@ -39,12 +39,9 @@ impl Monitor {
                     || e.panel.buffer.area.width != r.width
                     || e.panel.buffer.area.height != r.height
             }) {
-                let Ok(mut layer) = Canvas::try_sized(
-                    r.width.into(),
-                    r.height.into(),
-                    design.clone(),
-                    bd_ui::surface::CELLS,
-                ) else {
+                let Ok(mut layer) =
+                    Canvas::try_new(r.width.into(), r.height.into(), design.clone())
+                else {
                     continue;
                 };
                 let value = self.histories[i].latest().unwrap_or(0);

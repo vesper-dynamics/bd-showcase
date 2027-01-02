@@ -6,17 +6,18 @@ mod editor;
 mod laboratory;
 mod spinners;
 mod view;
-use app::{App, Effect, PAGES};
+use app::{App, PAGES};
 use bd_cli::{Action, Operation, OptionSpec, Policy, Program, Range, Request};
 use bd_terminal::{
-    Capabilities, Event, Key, Screen, Terminal,
-    signals::{Signal, Signals},
+    Capabilities, Event, Options,
+    runner::{self, Flow, Interactive},
 };
 use bd_theme::{Depth, Design};
+use bd_ui::surface::{self, Surface};
 use std::{
     io::{self, Read},
     process::ExitCode,
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 const COMMON: OptionSpec = OptionSpec {
@@ -120,72 +121,59 @@ fn load(path: &str) -> io::Result<Design> {
     Design::parse(&text).map_err(io::Error::other)
 }
 
-fn run(app: App, path: Option<&str>) -> io::Result<u8> {
-    let signals = Signals::install()?;
-    let opts = bd_terminal::Options {
-        mouse: true,
-        focus: true,
-        kitty: false,
-    };
-    let mut screen = Screen::with_options(opts)?;
-    let mut session = bd_ui::application::Session::new(app, bd_ui::surface::Surface::default());
-    let start = Instant::now();
-    let mut tick = start;
-    loop {
-        let (w, h) = screen.size();
-        let size = if w.saturating_mul(h) > bd_ui::surface::CELLS {
-            (w.min(360), h.min(120))
-        } else {
-            (w, h)
-        };
-        if let Some(frame) = session.frame(size).map_err(io::Error::other)? {
-            screen.present_rows(frame.rows)?;
-        }
-        let app = session.state();
-        let event = match signals.poll()? {
-            Some(Signal::SIGTSTP) => Event::Input(Key::Ctrl(26)),
-            Some(sig) => return Ok(128 + sig as u8),
-            None => screen.next(
-                if app.page == 7 && app.editor.as_ref().is_some_and(|e| e.searching()) {
-                    0
-                } else {
-                    40
-                },
-            )?,
-        };
-        let animate = tick.elapsed().as_millis() >= 400;
-        if animate {
-            tick = Instant::now();
-        }
-        let Some(effect) = session.send((
-            event,
-            screen.size(),
-            start.elapsed().as_millis() as u64,
-            animate,
-        )) else {
-            continue;
-        };
-        match effect {
-            Effect::Quit => return Ok(0),
-            Effect::Suspend => {
-                session.change().cancel_drag();
-                drop(screen);
-                signals.suspend()?;
-                screen = Screen::with_options(opts)?;
-            }
-            Effect::Reload => {
-                let app = session.change();
-                match path.map(load) {
-                    Some(Ok(d)) => app.apply_design(d),
-                    Some(Err(_)) => app.message = "Reload failed · previous design retained",
-                    None => app.message = "Specify --design FILE to reload",
+/// Gallery state with its clock, cells and reloadable design file.
+struct Gallery<'a> {
+    app: App,
+    path: Option<&'a str>,
+    surface: Surface,
+    start: Instant,
+    sampled: Instant,
+}
+
+impl Interactive for Gallery<'_> {
+    fn render(&mut self, size: (usize, usize)) -> io::Result<&[String]> {
+        let app = &mut self.app;
+        let frame = self
+            .surface
+            .draw(surface::fit(size), app.design(), |c| app.paint(c))?;
+        Ok(frame.rows)
+    }
+
+    fn handle(&mut self, event: Event, size: (usize, usize)) -> io::Result<Flow> {
+        Ok(match self.app.handle(event, size) {
+            app::Effect::Draw => Flow::Redraw,
+            app::Effect::Idle => Flow::Idle,
+            app::Effect::Quit => Flow::Exit,
+            app::Effect::Suspend => Flow::Suspend,
+            app::Effect::Reload => {
+                match self.path.map(load) {
+                    Some(Ok(design)) => self.app.apply_design(design),
+                    Some(Err(_)) => {
+                        self.app.message = "Reload failed · previous design retained";
+                    }
+                    None => self.app.message = "Specify --design FILE to reload",
                 }
+                Flow::Redraw
             }
-            Effect::Draw => {
-                session.change();
-            }
-            Effect::Idle => {}
+        })
+    }
+
+    fn update(&mut self) -> io::Result<Flow> {
+        let mut changed = self.app.timed(self.start.elapsed().as_millis() as u64);
+        if self.sampled.elapsed() >= Duration::from_millis(400) {
+            self.sampled = Instant::now();
+            changed |= self.app.advance();
         }
+        Ok(if changed { Flow::Redraw } else { Flow::Idle })
+    }
+
+    fn wait(&self) -> Duration {
+        let searching = self.app.editor.as_ref().is_some_and(|e| e.searching());
+        Duration::from_millis(if self.app.page == 7 && searching {
+            0
+        } else {
+            40
+        })
     }
 }
 
@@ -209,13 +197,22 @@ fn execute(req: Request) -> io::Result<(u8, String)> {
         let caps = Capabilities::detect();
         app.colors = caps.colors;
         app.multiplexed = caps.multiplexed;
-        app.depth = match caps.colors {
-            0 => Depth::Mono,
-            16 => Depth::Ansi16,
-            256 => Depth::Indexed,
-            _ => Depth::TrueColor,
+        app.depth = Depth::from_colors(caps.colors);
+        let now = Instant::now();
+        let mut gallery = Gallery {
+            app,
+            path,
+            surface: Surface::default(),
+            start: now,
+            sampled: now,
         };
-        return Ok((run(app, path)?, String::new()));
+        let options = Options {
+            mouse: true,
+            focus: true,
+            kitty: false,
+        };
+        let exit = runner::run(&mut gallery, options)?;
+        return Ok((exit.code(), String::new()));
     }
     let size = req
         .dimensions("width", "height", bd_ui::surface::CELLS)

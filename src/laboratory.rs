@@ -3,7 +3,7 @@ use bd_terminal::Key;
 use bd_ui::{
     command::{Availability, Chord, Command, Modifiers, Registry},
     prelude::*,
-    toolkit::RegistryMenu,
+    toolkit::CommandMenu,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -54,11 +54,11 @@ impl Default for Lab {
     }
 }
 impl Lab {
-    fn palette(&self) -> Option<RegistryMenu<'_, Action>> {
+    fn palette(&self) -> Option<CommandMenu<'_, Action>> {
         if self.rejected {
             return None;
         }
-        let mut menu = RegistryMenu::new(&self.registry, self.find.value()).ok()?;
+        let mut menu = CommandMenu::new(&self.registry, self.find.value()).ok()?;
         for _ in 0..self.index {
             menu.cycle(false);
         }

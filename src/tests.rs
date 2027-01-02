@@ -1,6 +1,6 @@
 //! The same page and event logic should run without terminal ownership.
 use super::*;
-use bd_terminal::Virtual;
+use bd_terminal::{Key, Terminal, Virtual};
 
 #[test]
 fn every_page_handles_resize_and_border_changes() {
@@ -13,9 +13,9 @@ fn every_page_handles_resize_and_border_changes() {
                 app.handle(Event::Input(Key::Char('b')), (w, h));
                 let mut term = Virtual::new(80, 24);
                 term.push(Event::Resize(w, h));
-                let ev = term.next(1).unwrap();
+                let ev = term.read(Duration::ZERO).unwrap();
                 app.handle(ev, term.size());
-                term.present(app.view(term.size()).styled_rows().unwrap())
+                term.present(&app.view(term.size()).styled_rows().unwrap())
                     .unwrap();
                 assert_eq!(term.frame().len(), h);
             }
@@ -34,7 +34,10 @@ fn literal_paste_does_not_activate_shortcuts_or_leak_to_events() {
         Key::Enter,
         Key::Char('6'),
     ] {
-        assert!(matches!(app.handle(Event::Input(k), size), Effect::Draw));
+        assert!(matches!(
+            app.handle(Event::Input(k), size),
+            app::Effect::Draw
+        ));
     }
     assert_eq!(app.text.display(false), "q-secret-?6");
     assert_eq!(app.page, 5);
@@ -108,7 +111,7 @@ fn palette_rejects_stale_actions_and_modal_captures_quit() {
     }
     assert!(a.lab.open);
     for k in [Key::Esc, Key::Char('?'), Key::Char('q')] {
-        assert!(matches!(a.handle(Event::Input(k), size), Effect::Draw));
+        assert!(matches!(a.handle(Event::Input(k), size), app::Effect::Draw));
     }
     assert!(a.modal.is_some());
 }
