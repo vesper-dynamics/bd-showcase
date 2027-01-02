@@ -6,7 +6,7 @@ Interactive terminal and native GUI reference galleries for Baby Dragon's shared
 
 [Build & run](#run-the-gallery) · [Native GUI gallery](#native-gui-reference) · [Checks](scripts/check) · [Development checkpoint](HANDOFF.md) · [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon)
 
-**Status:** `0.5.0-dev` · Active development · Linux · Rust
+**Status:** `0.5.0` · Active development · Linux · Rust
 
 ![Actual bdshowcase Monitor page with synthetic CPU, memory, disk, network and process charts](assets/screenshots/main.png)
 

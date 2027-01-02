@@ -1,6 +1,6 @@
 # Change history
 
-## 0.5.0-dev · 2026-12-17 · unreleased
+## 0.5.0 · 2026-12-17 · unreleased
 
 Add a live Spinners page with pause and resume. Drive the Controls activity row from elapsed time.
 
